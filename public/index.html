@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f4ef" />
+    <meta name="description" content="현재 날씨에 맞춰 내 옷장에서 겉옷을 추천하는 외출 준비 도우미" />
+    <title>오늘 뭐 입지? · 외출 준비 도우미</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./main.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#top" aria-label="오늘 뭐 입지 홈"><span class="brand-mark">옷</span> weatherwear</a>
+        <span class="live-label"><span class="live-dot"></span> 날씨에 맞춰 준비하기</span>
+      </header>
+
+      <section class="intro" id="top">
+        <div>
+          <p class="eyebrow">YOUR DAY, DRESSED RIGHT</p>
+          <h1>오늘 뭐 입지<span>?</span></h1>
+          <p class="intro-copy">내 옷장에서 오늘 날씨에 맞는 겉옷을 골라드려요.</p>
+        </div>
+        <div class="sun-doodle" aria-hidden="true"><span>☼</span></div>
+      </section>
+
+      <section class="weather-card panel" aria-labelledby="weather-title">
+        <div class="section-topline">
+          <div>
+            <p class="eyebrow muted">LOCAL WEATHER</p>
+            <h2 id="weather-title">지금 날씨</h2>
+          </div>
+          <form id="location-form" class="location-form">
+            <label class="sr-only" for="city-input">도시 이름</label>
+            <input id="city-input" name="city" value="서울" autocomplete="off" placeholder="도시 이름 입력" />
+            <button type="submit" aria-label="지역 날씨 검색">검색</button>
+          </form>
+        </div>
+
+        <div id="weather-state" class="weather-state" aria-live="polite">
+          <div class="weather-main">
+            <div class="weather-icon" id="weather-icon" aria-hidden="true">☀️</div>
+            <div><p class="place-name" id="place-name">서울</p><p class="weather-summary" id="weather-summary">날씨를 불러오는 중이에요</p></div>
+            <div class="temperature"><span id="current-temp">--</span><small>°</small></div>
+          </div>
+          <div class="weather-facts">
+            <div class="fact"><span class="fact-icon">🌡️</span><span><small>체감 온도</small><strong id="feels-like">--°</strong></span></div>
+            <div class="fact"><span class="fact-icon">💧</span><span><small>습도</small><strong id="humidity">--%</strong></span></div>
+            <div class="fact"><span class="fact-icon">☂️</span><span><small>6시간 내 강수확률</small><strong id="rain-chance">--%</strong></span></div>
+            <div class="fact"><span class="fact-icon">😷</span><span><small>미세먼지</small><strong id="dust">--</strong></span></div>
+          </div>
+          <p class="status-message" id="weather-message" role="status"></p>
+          <p class="status-message" id="dust-source"></p>
+        </div>
+      </section>
+
+      <section class="recommendation panel" aria-labelledby="recommendation-title">
+        <div class="recommendation-heading">
+          <div>
+            <p class="eyebrow muted">YOUR OUTFIT PICK</p>
+            <h2 id="recommendation-title">오늘의 겉옷 추천</h2>
+          </div>
+          <span class="sparkle" aria-hidden="true">✳</span>
+        </div>
+        <div id="recommendation-content" class="recommendation-content" aria-live="polite">
+          <div class="recommendation-placeholder"><span class="placeholder-icon">🧥</span><p>날씨를 불러오면 추천을 보여드릴게요.</p></div>
+        </div>
+      </section>
+
+      <section class="closet panel" aria-labelledby="closet-title">
+        <div class="section-topline closet-heading">
+          <div>
+            <p class="eyebrow muted">MY OUTERWEAR</p>
+            <h2 id="closet-title">내 옷장 <span class="closet-count" id="closet-count">5개 등록</span></h2>
+          </div>
+          <button class="text-button" id="reset-closet" type="button">모두 선택</button>
+        </div>
+        <p class="closet-help">기본 옷을 선택하거나, 내 옷 이름과 따뜻한 정도를 직접 추가하세요.</p>
+        <div class="coat-list" id="coat-list"></div>
+        <form class="add-coat-form" id="add-coat-form">
+          <label class="sr-only" for="new-coat-name">추가할 겉옷 이름</label>
+          <input id="new-coat-name" name="coatName" maxlength="24" placeholder="예: 트렌치코트, 경량패딩" required />
+          <label class="warmth-label" for="new-coat-warmth">따뜻함</label>
+          <select id="new-coat-warmth" name="warmth" aria-label="겉옷 따뜻함 단계">
+            <option value="1">1 가벼움</option>
+            <option value="2">2 산뜻함</option>
+            <option value="3" selected>3 보통</option>
+            <option value="4">4 따뜻함</option>
+            <option value="5">5 가장 따뜻함</option>
+          </select>
+          <button type="submit">겉옷 추가</button>
+        </form>
+      </section>
+
+      <footer class="footer">
+        <span>매일의 외출 준비를 조금 더 가볍게.</span>
+        <span>날씨 기상청 · 대기 한국환경공단 에어코리아 · 대체 <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · 지역 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></span>
+      </footer>
+    </main>
+  </body>
+</html>

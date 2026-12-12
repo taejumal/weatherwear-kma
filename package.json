@@ -1,0 +1,12 @@
+{
+  "name": "weatherwear",
+  "version": "1.1.0",
+  "description": "기상청·에어코리아 실시간 데이터로 겉옷을 추천하는 웹 서비스",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "license": "ISC"
+}
