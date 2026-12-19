@@ -1,6 +1,32 @@
 # 오늘 뭐 입지?
 
-기상청 실황과 에어코리아 측정값, 개인 옷장을 바탕으로 겉옷·우산·마스크를 추천하는 웹 서비스입니다.
+실시간 날씨와 미세먼지, 내 옷장을 바탕으로 **오늘의 겉옷·우산·마스크**를 추천하는 웹 서비스입니다.
+국립한국교통대학교 데이터사이언스전공 · 지능사물인터넷 기말 프로젝트!
+
+- 웹 서비스: http://3.26.182.166 (AWS EC2 · `http://`로 접속)
+- 소스 코드: https://github.com/taejumal/weatherwear-kma
+
+## 주요 기능
+
+- **실시간 날씨**: 기상청 초단기실황(기온·습도·풍속·강수형태), 초단기예보(하늘 상태), 단기예보(강수확률)
+- **실시간 대기질**: 에어코리아에서 가장 가까운 측정소를 골라 미세먼지·초미세먼지 표시 (측정소 이름·거리 포함)
+- **체감온도 계산**: 기상청 산출식 사용 (5~9월은 습도, 그 외에는 바람 반영)
+- **겉옷 추천**: 체감온도 구간에 맞는 옷을 **내 옷장**에서 추천. 옷은 직접 추가·삭제 가능(브라우저에 저장)
+- **우산·마스크 안내**: 강수확률 50% 이상이면 우산, 미세먼지가 '나쁨' 이상이면 마스크
+- **지역 검색**: OpenStreetMap Nominatim으로 지역명을 좌표로 변환
+- **출처 표시**: 화면에 실제로 사용한 데이터 출처와 시각 표시, API 실패 시 Open-Meteo로 대체
+
+## 추천 규칙
+
+| 체감온도 | 추천 겉옷 |
+| --- | --- |
+| 20℃ 이상 | 후드티 |
+| 10 ~ 20℃ | 바람막이 |
+| 5 ~ 15℃ | 가죽자켓 |
+| 0℃ 초과 ~ 5℃ 미만 | 깔깔이 |
+| 0℃ 이하 | 패딩 |
+
+구간이 겹치면 내 옷장에 있는 옷을 모두 보여 주고, 맞는 옷이 없으면 가장 가까운 단계를 보여 줍니다.
 
 ## 구조
 
@@ -9,10 +35,19 @@
    └──────> OpenStreetMap Nominatim (지역명 검색)
 ```
 
+```
+server.js              서버: 정적 파일과 /api/weather 처리
+lib/weather.js         기상청·에어코리아 호출, 체감온도 계산, 10분 캐시, 대체 데이터
+public/index.html      화면 설계
+public/main.js         클라이언트: 웹 사이트 동작
+public/styles.css      디자인
+test/weather.test.js   자동 테스트 8개
+.env.example           환경 변수 예시 (실제 .env는 GitHub에 올리지 않음)
+```
+
 - 인증키는 서버의 `.env`에만 두며 브라우저와 GitHub에 올라가지 않습니다.
 - 응답을 10분 동안 저장해 API 호출 횟수를 줄입니다.
-- 체감온도는 실황의 기온·습도·풍속으로 기상청 산출식에 따라 계산합니다.
-- 화면에 실제로 사용한 데이터 출처와 시각을 표시합니다.
+- 설치할 패키지가 없습니다 (Node.js 내장 모듈만 사용).
 
 ## 필요한 활용신청 (공공데이터포털)
 
@@ -29,37 +64,3 @@ cp .env.example .env   # .env에 서비스별 일반 인증키 입력
 npm test
 npm start              # http://localhost:3000
 ```
-
-화면의 안내가 "Open-Meteo 예측"이면 서버 로그의 "대체 데이터 사용" 원인을 확인하세요.
-
-## AWS EC2 배포 (Ubuntu)
-
-1. EC2 인스턴스를 만들고 보안 그룹에서 TCP 80(전체), 22(내 IP)를 엽니다.
-2. Node.js 18 이상과 git을 설치합니다.
-3. `git clone <저장소 주소> ~/weatherwear` 후 `~/weatherwear/.env`를 만들고 `PORT=80`으로 설정합니다.
-4. SSH를 끊거나 재부팅해도 계속 실행되도록 서비스로 등록합니다.
-
-```bash
-sudo tee /etc/systemd/system/weatherwear.service <<UNIT
-[Unit]
-Description=weatherwear
-After=network-online.target
-
-[Service]
-User=$USER
-WorkingDirectory=$HOME/weatherwear
-ExecStart=$(command -v node) server.js
-Restart=always
-AmbientCapabilities=CAP_NET_BIND_SERVICE
-
-[Install]
-WantedBy=multi-user.target
-UNIT
-sudo systemctl daemon-reload
-sudo systemctl enable --now weatherwear
-sudo journalctl -u weatherwear -n 20
-```
-
-5. 휴대폰 데이터 등 다른 네트워크에서 `http://<퍼블릭 IP>` 접속을 확인합니다.
-
-평가 기간에는 인스턴스를 중지하지 마세요(중지 후 다시 켜면 퍼블릭 IP가 바뀔 수 있습니다). 요금은 AWS 콘솔에서 확인하세요.
